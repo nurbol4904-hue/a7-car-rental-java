@@ -74,4 +74,36 @@ if java -cp out rental.ui.ConsoleApp "$test_dir/bad.tsv" > "$test_dir/bad" 2>&1;
     exit 1
 fi
 grep -Fq 'Invalid rental file header' "$test_dir/bad"
+
+data="$test_dir/conflict.tsv"
+java -cp out rental.ui.ConsoleApp "$data" > "$test_dir/conflict" <<'INPUT'
+3
+1
+First Customer
+2026-12-01
+2026-12-03
+3
+1
+Next Customer
+2026-12-03
+2026-12-05
+3
+1
+Later Customer
+2026-12-05
+2026-12-07
+4
+1
+2026-12-05
+0
+INPUT
+grep -Fq 'Warning: late return overlaps rental #2 (2026-12-03 to 2026-12-05).' "$test_dir/conflict"
+if grep -Fq 'Warning: late return overlaps rental #3' "$test_dir/conflict"; then
+    echo 'A return on the next pickup date should not overlap that booking.'
+    exit 1
+fi
+printf '5\n0\n' | java -cp out rental.ui.ConsoleApp "$data" > "$test_dir/conflict-report"
+grep -Fq 'Rental #2 | vehicle #1 | Next Customer | 2026-12-03 to 2026-12-05 | Late return conflict' "$test_dir/conflict-report"
+
+java --class-path out tests/RentalFileLockTest.java "$test_dir"
 echo 'A7 console smoke test passed.'

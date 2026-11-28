@@ -4,24 +4,64 @@ import rental.model.Customer;
 import rental.model.Rental;
 
 import java.io.IOException;
+import java.nio.channels.FileChannel;
+import java.nio.channels.OverlappingFileLockException;
 import java.nio.file.AtomicMoveNotSupportedException;
 import java.nio.file.Files;
 import java.nio.file.NoSuchFileException;
 import java.nio.file.Path;
 import java.nio.file.StandardCopyOption;
+import java.nio.file.StandardOpenOption;
 import java.time.LocalDate;
 import java.util.ArrayList;
 import java.util.HashSet;
 import java.util.List;
 import java.util.Set;
 
-public final class TsvRentalRepository implements Repository<Rental> {
+public final class TsvRentalRepository implements Repository<Rental>, AutoCloseable {
     private static final String HEADER =
             "id\tvehicleId\tcustomer\tstart\tdue\tdailyRate\treturnedOn\tlateFee";
     private final Path file;
+    private final FileChannel sessionLock;
 
-    public TsvRentalRepository(Path file) {
-        this.file = file.toAbsolutePath();
+    public TsvRentalRepository(Path file) throws IOException {
+        Path absolute = file.toAbsolutePath().normalize();
+        Path parent = absolute.getParent();
+        if (parent == null) {
+            throw new IOException("A rental data file is required.");
+        }
+        Files.createDirectories(parent);
+        this.file = Files.isSymbolicLink(absolute)
+                ? absolute.toRealPath()
+                : parent.toRealPath().resolve(absolute.getFileName());
+        Path lockFile = this.file.resolveSibling(this.file.getFileName() + ".lock");
+        sessionLock = acquireLock(lockFile);
+    }
+
+    private static FileChannel acquireLock(Path lockFile) throws IOException {
+        // A separate file keeps the lock valid when the data file is replaced.
+        FileChannel channel = FileChannel.open(lockFile, StandardOpenOption.CREATE, StandardOpenOption.WRITE);
+        try {
+            if (channel.tryLock() != null) {
+                return channel;
+            }
+        } catch (OverlappingFileLockException ex) {
+            // Another repository in the same JVM holds the lock.
+        } catch (IOException | RuntimeException ex) {
+            try {
+                channel.close();
+            } catch (IOException closeError) {
+                ex.addSuppressed(closeError);
+            }
+            throw ex;
+        }
+        channel.close();
+        throw new IOException("Rental data file is already in use. Close the other session and try again.");
+    }
+
+    @Override
+    public void close() throws IOException {
+        sessionLock.close();
     }
 
     @Override

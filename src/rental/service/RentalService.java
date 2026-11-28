@@ -101,6 +101,20 @@ public final class RentalService {
         return rentals.stream().filter(Rental::isOpen).toList();
     }
 
+    public List<Rental> openConflictsWith(Rental returned) {
+        return openRentals().stream().filter(open -> overlapsLateReturn(open, returned)).toList();
+    }
+
+    public boolean hasLateReturnConflict(Rental open) {
+        return rentals.stream().anyMatch(returned -> overlapsLateReturn(open, returned));
+    }
+
+    private boolean overlapsLateReturn(Rental open, Rental returned) {
+        return open.vehicleId() == returned.vehicleId()
+                && !returned.isOpen() && returned.due().isBefore(returned.returnedOn())
+                && open.start().isBefore(returned.returnedOn()) && returned.due().isBefore(open.due());
+    }
+
     public long totalRevenue() {
         return rentals.stream()
                 .filter(rental -> !rental.isOpen())

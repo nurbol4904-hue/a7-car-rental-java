@@ -1,0 +1,28 @@
+name: Java verification
+
+on:
+  push:
+    branches: [main]
+  pull_request:
+    branches: [main]
+
+permissions:
+  contents: read
+
+jobs:
+  verify:
+    runs-on: ubuntu-latest
+    timeout-minutes: 5
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-java@v4
+        with:
+          distribution: temurin
+          java-version: '17'
+      - name: Compile
+        run: |
+          mkdir -p out
+          find src -name '*.java' > out/sources.txt
+          javac --release 17 -encoding UTF-8 -Xlint:all -Werror -d out @out/sources.txt
+      - name: Run console tests
+        run: sh scripts/smoke-test.sh

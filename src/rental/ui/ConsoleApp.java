@@ -35,8 +35,9 @@ public final class ConsoleApp {
                 new Suv(2, "Hyundai Tucson"), new Truck(3, "Isuzu NPR"),
                 new Motorcycle(4, "Honda CB500F"));
 
-        try (Scanner scanner = new Scanner(System.in)) {
-            RentalService service = new RentalService(catalog, new TsvRentalRepository(file));
+        try (TsvRentalRepository repository = new TsvRentalRepository(file);
+             Scanner scanner = new Scanner(System.in)) {
+            RentalService service = new RentalService(catalog, repository);
             new ConsoleApp(service, scanner).run();
         } catch (IOException ex) {
             System.err.println("Cannot load rental records. " + ex.getMessage());
@@ -94,6 +95,10 @@ public final class ConsoleApp {
         Rental rental = service.returnVehicle(rentalId, date("Actual return"));
         System.out.printf("Rental #%d closed. Late fee: %d KZT. Total: %d KZT%n",
                 rental.id(), rental.lateFee(), rental.totalCost());
+        for (Rental conflict : service.openConflictsWith(rental)) {
+            System.out.printf("Warning: late return overlaps rental #%d (%s to %s).%n",
+                    conflict.id(), conflict.start(), conflict.due());
+        }
     }
 
     private void displayVehicles(List<Vehicle> vehicles) {
@@ -114,8 +119,9 @@ public final class ConsoleApp {
             return;
         }
         for (Rental rental : rentals) {
-            System.out.printf("Rental #%d | vehicle #%d | %s | %s to %s%n",
-                    rental.id(), rental.vehicleId(), rental.customer().name(), rental.start(), rental.due());
+            String warning = service.hasLateReturnConflict(rental) ? " | Late return conflict" : "";
+            System.out.printf("Rental #%d | vehicle #%d | %s | %s to %s%s%n",
+                    rental.id(), rental.vehicleId(), rental.customer().name(), rental.start(), rental.due(), warning);
         }
     }
 
