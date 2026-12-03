@@ -1,12 +1,33 @@
 # A7 Car Rental Java
 
-Car Rental Service — Java OOP пәніне арналған консольдік жоба. Көлік каталогын көруге, күн аралығына бос көлік іздеуге, жалға беруге, қайтаруға және түсімді есептеуге болады. Бағдарлама Java 17 стандартты кітапханасымен жұмыс істейді.
+Car Rental Service — Java OOP пәніне арналған жоба. Java Swing терезесі мен консольдік мәзірі бар. Көлік каталогын көруге, күн аралығына бос көлік іздеуге, жалға беруге, қайтаруға және түсімді есептеуге болады. Бағдарлама Java 17 стандартты кітапханасымен жұмыс істейді.
 
-## Іске қосу
+## Графикалық терезені іске қосу
 
-1. IntelliJ IDEA-да GitHub-тан жүктеп алған жоба бумасын ашып, Project SDK ретінде JDK 17 таңда.
-2. `src` каталогын оң жақпен басып, **Mark Directory as → Sources Root** таңда.
-3. `src/rental/ui/ConsoleApp.java` файлын ашып, `main()` әдісін іске қос.
+Ubuntu-да Java 17 JDK және графикалық жұмыс үстелі керек. JDK орнатылмаған болса, `sudo apt install openjdk-17-jdk` командасын орында.
+
+**IntelliJ IDEA.** Жоба бумасын ашып, Project SDK ретінде JDK 17 таңда. `src` бумасын **Mark Directory as → Sources Root** деп белгіле. `src/rental/ui/DesktopApp.java` файлын ашып, `main()` жанындағы жасыл **Run** батырмасын бас.
+
+**Ubuntu терминалы.** Жоба бумасында мына командаларды ретімен орында.
+
+```sh
+mkdir -p out
+find src -name '*.java' > out/sources.txt
+javac --release 17 -encoding UTF-8 -d out @out/sources.txt
+java -cp out rental.ui.DesktopApp
+```
+
+- **Vehicles.** Күндерді `YYYY-MM-DD` форматында таңда. Кесте бос көліктерді көрсетеді. Көлікті таңдағанда оң жақта бастапқы төлем шығады. Клиент атын енгізіп, **Book vehicle** бас.
+- **Calendar.** Таңдаған көліктің бір айдағы бос және бос емес күндерін көрсетеді. Бос күнді бассаң, сол күннен басталатын бір күндік мерзім қойылады.
+- **Rentals.** Ашық броньды таңдап, нақты қайтару күнін енгіз. **Return vehicle** батырмасы негізгі ақы, айыппұл және жалпы төлемді көрсетеді. Кеш қайтару басқа броньмен қабаттасса, бағдарлама ескертеді.
+
+Консоль мен Swing терезесі бірдей `RentalService` пен `data/rentals.tsv` файлын қолданады. Сол файлмен екінші нұсқаны ашу үшін бірінші терезеден шық. Қорғауға бөлек дерек файлы керек болса, іске қосу командасының соңына `data/desktop-demo.tsv` сияқты жаңа файл атауын қос.
+
+![Жұмыс істейтін Swing терезесі](docs/desktop-demo.png)
+
+## Консольдік нұсқаны іске қосу
+
+IntelliJ IDEA-да `src/rental/ui/ConsoleApp.java` файлының `main()` әдісін іске қос немесе кодты жинағаннан кейін `java -cp out rental.ui.ConsoleApp` командасын орында.
 
 Репозиторий түбірінен Windows PowerShell арқылы да іске қоса аласың.
 
@@ -43,7 +64,7 @@ java -cp out rental.ui.ConsoleApp
 
 | Пакет | Міндеті | Қай файлдан бастау керек |
 | --- | --- | --- |
-| `rental.ui` | Мәзір, енгізу және экранға шығару | `ConsoleApp.java` |
+| `rental.ui` | Swing терезесі, консольдік мәзір және енгізу | `DesktopApp.java`, `RentalWindow.java`, `ConsoleApp.java` |
 | `rental.model` | Көлік, клиент, жалдау деректері | `Vehicle.java`, `Rental.java` |
 | `rental.service` | Бос көлікті іздеу, жалға беру, айыппұл және есеп | `RentalService.java` |
 | `rental.repository` | Жалға беру деректерін файлға жазу және оқу | `Repository.java`, `TsvRentalRepository.java` |

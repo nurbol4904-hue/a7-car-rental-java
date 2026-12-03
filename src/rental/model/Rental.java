@@ -28,6 +28,10 @@ public record Rental(int id, int vehicleId, Customer customer, LocalDate start,
     }
 
     public long baseCost() {
+        return baseCost(start, due, dailyRate);
+    }
+
+    public static long baseCost(LocalDate start, LocalDate due, int dailyRate) {
         return ChronoUnit.DAYS.between(start, due) * dailyRate;
     }
 

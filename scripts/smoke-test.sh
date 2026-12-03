@@ -107,3 +107,6 @@ grep -Fq 'Rental #2 | vehicle #1 | Next Customer | 2026-12-03 to 2026-12-05 | La
 
 java --class-path out tests/RentalFileLockTest.java "$test_dir"
 echo 'A7 console smoke test passed.'
+
+javac --release 17 -encoding UTF-8 -Xlint:all -Werror -cp out -d out tests/DesktopWorkflowTest.java
+java -Djava.awt.headless=true -cp out rental.ui.DesktopWorkflowTest "$test_dir"

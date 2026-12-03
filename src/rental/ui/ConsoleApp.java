@@ -1,11 +1,7 @@
 package rental.ui;
 
-import rental.model.Car;
 import rental.model.Customer;
-import rental.model.Motorcycle;
 import rental.model.Rental;
-import rental.model.Suv;
-import rental.model.Truck;
 import rental.model.Vehicle;
 import rental.repository.TsvRentalRepository;
 import rental.service.InvalidRentalPeriodException;
@@ -13,7 +9,6 @@ import rental.service.RentalService;
 import rental.service.VehicleUnavailableException;
 
 import java.io.IOException;
-import java.nio.file.Path;
 import java.time.LocalDate;
 import java.time.format.DateTimeParseException;
 import java.util.List;
@@ -30,14 +25,9 @@ public final class ConsoleApp {
     }
 
     public static void main(String[] args) {
-        Path file = Path.of(args.length == 0 ? "data/rentals.tsv" : args[0]);
-        List<Vehicle> catalog = List.of(new Car(1, "Toyota Camry"),
-                new Suv(2, "Hyundai Tucson"), new Truck(3, "Isuzu NPR"),
-                new Motorcycle(4, "Honda CB500F"));
-
-        try (TsvRentalRepository repository = new TsvRentalRepository(file);
+        try (TsvRentalRepository repository = new TsvRentalRepository(RentalApplication.dataPath(args));
              Scanner scanner = new Scanner(System.in)) {
-            RentalService service = new RentalService(catalog, repository);
+            RentalService service = RentalApplication.service(repository);
             new ConsoleApp(service, scanner).run();
         } catch (IOException ex) {
             System.err.println("Cannot load rental records. " + ex.getMessage());
